@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | Campus Canteen</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fb;
+            color: #222;
+        }
+
+        nav {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e85d04;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 86%;
+            margin: 45px auto;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .order-id {
+            color: #e85d04;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.accepted {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status.preparing {
+            background: #e2d9f3;
+            color: #563d7c;
+        }
+
+        .status.ready {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #f8f9fb;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .info-box small {
+            display: block;
+            color: #888;
+            margin-bottom: 7px;
+        }
+
+        .info-box strong {
+            font-size: 15px;
+        }
+
+        .order-total {
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .total-price {
+            color: #e85d04;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .view-btn {
+            display: inline-block;
+            background: #e85d04;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .view-btn:hover {
+            background: #c94e00;
+        }
+
+        .empty {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .empty p {
+            color: #777;
+            margin: 15px 0 22px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #e85d04;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        @media(max-width: 700px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 7px;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .order-info {
+                grid-template-columns: 1fr;
+            }
+
+            .order-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Campus Canteen</div>
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'cart' %}">My Cart</a>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>My Orders 📦</h1>
+
+    <p class="subtitle">
+        Track and view all your previous orders.
+    </p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+
+                <div>
+                    <div class="order-id">
+                        Order #{{ order.id }}
+                    </div>
+
+                    <small style="color:#888;">
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </small>
+                </div>
+
+                <span class="status {{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="order-info">
+
+                <div class="info-box">
+                    <small>Restaurant</small>
+                    <strong>{{ order.restaurant.name }}</strong>
+                </div>
+
+                <div class="info-box">
+                    <small>Order Type</small>
+                    <strong>{{ order.get_order_type_display }}</strong>
+                </div>
+
+                <div class="info-box">
+                    <small>Order Date</small>
+                    <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                </div>
+
+            </div>
+
+            <div class="order-total">
+
+                <div>
+                    <small style="color:#888;">
+                        Total Amount
+                    </small>
+
+                    <div class="total-price">
+                        ₹{{ order.total_amount }}
+                    </div>
+                </div>
+
+                <a href="{% url 'order_success' order.id %}"
+                   class="view-btn">
+                    View Order →
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>No Orders Yet!</h2>
+
+            <p>
+                You haven't placed any orders yet.
+                Explore our menu and order your favourite food.
+            </p>
+
+            <a href="{% url 'home' %}" class="shop-btn">
+                Explore Food Menu
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

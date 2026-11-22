@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | Campus Canteen</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fb;
+            color: #222;
+        }
+
+        nav {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e85d04;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 86%;
+            margin: 45px auto;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .cart-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .cart-item img {
+            width: 130px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 9px;
+        }
+
+        .details {
+            flex: 1;
+        }
+
+        .details h3 {
+            margin-bottom: 10px;
+        }
+
+        .details p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .price {
+            color: #e85d04;
+            font-weight: bold;
+        }
+
+        .addon-list {
+            color: #666;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quantity button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #e85d04;
+            color: white;
+            font-size: 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .quantity span {
+            font-weight: bold;
+        }
+
+        .remove-btn,
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .summary h2 {
+            margin-bottom: 18px;
+        }
+
+        .total {
+            color: #e85d04;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            display: inline-block;
+            background: #e85d04;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: #c94e00;
+        }
+
+        .empty {
+            background: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .empty p {
+            color: #777;
+            margin: 15px 0;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #e85d04;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .messages-container {
+            width: 86%;
+            margin: 20px auto;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media(max-width: 650px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 7px;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
+            .cart-item img {
+                width: 100%;
+                height: 180px;
+            }
+
+            .summary {
+                padding: 18px;
+            }
+
+            .checkout-btn {
+                margin: 12px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Campus Canteen</div>
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'cart' %}">My Cart</a>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="container">
+
+    <h1>My Shopping Cart 🛒</h1>
+
+    {% if cart_products %}
+
+        {% for item in cart_products %}
+
+        <div class="cart-item">
+
+            {% if item.food.image %}
+                <img src="{{ item.food.image.url }}"
+                     alt="{{ item.food.name }}">
+            {% endif %}
+
+            <div class="details">
+
+                <h3>{{ item.food.name }}</h3>
+
+                <p>Base Price: ₹{{ item.food.price }}</p>
+
+                {% if item.addons %}
+                    <div class="addon-list">
+                        <strong>Selected Add-ons:</strong>
+
+                        {% for addon in item.addons %}
+                            <div>
+                                + {{ addon.name }} — ₹{{ addon.price }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No extra add-ons selected.</p>
+                {% endif %}
+
+                <p>Price per item: ₹{{ item.unit_price }}</p>
+
+                <p>
+                    Subtotal:
+                    <span class="price">₹{{ item.subtotal }}</span>
+                </p>
+
+                <div class="quantity">
+
+                    <form method="POST"
+                          action="{% url 'update_cart' item.cart_key %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="decrease">
+                        <button type="submit">−</button>
+                    </form>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <form method="POST"
+                          action="{% url 'update_cart' item.cart_key %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="increase">
+                        <button type="submit">+</button>
+                    </form>
+
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{% url 'remove_from_cart' item.cart_key %}">
+                {% csrf_token %}
+                <button type="submit" class="remove-btn">
+                    Remove
+                </button>
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="summary">
+
+            <h2>Order Summary</h2>
+
+            <p class="total">
+                Grand Total: ₹{{ grand_total }}
+            </p>
+
+            <form method="POST"
+                  action="{% url 'clear_cart' %}"
+                  style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="clear-btn">
+                    Clear Cart
+                </button>
+            </form>
+
+            <a href="{% url 'checkout' %}" class="checkout-btn">
+                Proceed to Checkout →
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h2>Your Cart is Empty!</h2>
+
+            <p>You haven't added any food items yet.</p>
+
+            <a href="{% url 'home' %}#menu" class="shop-btn">
+                Explore Food Menu
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

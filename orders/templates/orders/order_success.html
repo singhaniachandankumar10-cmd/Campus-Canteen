@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | Campus Canteen</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 15px;
+            font-family: 'Poppins', sans-serif;
+            background: #fff7f0;
+        }
+
+        .success-card {
+            width: 100%;
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 10px 40px rgba(100, 60, 40, 0.10);
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e4f5e8;
+            color: #29934b;
+            font-size: 40px;
+        }
+
+        h1 {
+            color: #713d2c;
+            font-size: 26px;
+            text-align: center;
+        }
+
+        .description {
+            color: #92796d;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            color: #713d2c;
+            font-size: 18px;
+            margin: 28px 0 15px;
+        }
+
+        .order-details {
+            padding: 18px;
+            border-radius: 12px;
+            background: #fff7f0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #efdfd4;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row strong {
+            color: #713d2c;
+            text-align: right;
+        }
+
+        .status {
+            color: #b96342;
+        }
+
+        /* ORDER STATUS TRACKER */
+
+        .tracking-box {
+            padding: 22px;
+            background: #fff7f0;
+            border-radius: 14px;
+        }
+
+        .tracking-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            position: relative;
+            min-height: 72px;
+        }
+
+        .tracking-step:last-child {
+            min-height: 35px;
+        }
+
+        .tracking-icon {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #eaded5;
+            color: #92796d;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        .tracking-step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: 30px;
+            bottom: 0;
+            width: 2px;
+            background: #eaded5;
+        }
+
+        .tracking-step.done .tracking-icon {
+            background: #29934b;
+            color: white;
+        }
+
+        .tracking-step.active .tracking-icon {
+            background: #b96342;
+            color: white;
+        }
+
+        .tracking-text {
+            padding-top: 4px;
+        }
+
+        .tracking-text strong {
+            display: block;
+            color: #92796d;
+            font-size: 14px;
+        }
+
+        .tracking-text span {
+            color: #b5a49a;
+            font-size: 12px;
+        }
+
+        .tracking-step.done .tracking-text strong,
+        .tracking-step.active .tracking-text strong {
+            color: #713d2c;
+        }
+
+        .tracking-step.active .tracking-text span {
+            color: #b96342;
+        }
+
+        .cancelled-box {
+            padding: 18px;
+            border-radius: 10px;
+            background: #fde8e8;
+            color: #b42318;
+            font-size: 14px;
+        }
+
+        .cancelled-box strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        /* ORDER ITEMS */
+
+        .item-card {
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #efdfd4;
+            border-radius: 12px;
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #713d2c;
+            font-weight: 600;
+        }
+
+        .item-info {
+            margin-top: 8px;
+            color: #92796d;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .addon-list {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #fff7f0;
+            border-radius: 8px;
+            color: #92796d;
+            font-size: 13px;
+        }
+
+        .addon-list strong {
+            color: #713d2c;
+        }
+
+        .addon-item {
+            margin-top: 5px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 18px;
+            background: #fff0e5;
+            border-radius: 12px;
+            color: #713d2c;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .home-btn {
+            display: block;
+            margin-top: 25px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #b96342;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .home-btn:hover {
+            background: #984b32;
+        }
+
+        .orders-btn {
+            display: block;
+            margin-top: 12px;
+            padding: 13px;
+            border: 1px solid #b96342;
+            border-radius: 10px;
+            color: #b96342;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .orders-btn:hover {
+            background: #fff7f0;
+        }
+
+        @media (max-width: 500px) {
+            .success-card {
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+
+            .total-row {
+                font-size: 16px;
+            }
+
+            .tracking-box {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="success-card">
+
+    <div class="success-icon">✓</div>
+
+    <h1>Order Details</h1>
+
+    <p class="description">
+        Thank you for ordering with Campus Canteen!
+    </p>
+
+    <!-- ORDER INFORMATION -->
+
+    <h2 class="section-title">Order Information</h2>
+
+    <div class="order-details">
+
+        <div class="detail-row">
+            <span>Order ID</span>
+            <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Restaurant</span>
+            <strong>{{ order.restaurant.name }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Order Type</span>
+            <strong>{{ order.get_order_type_display }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Order Date</span>
+            <strong>{{ order.created_at|date:"d M Y, h:i A" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Order Status</span>
+            <strong class="status">
+                {{ order.get_status_display }}
+            </strong>
+        </div>
+
+    </div>
+
+    <!-- ORDER STATUS TRACKING -->
+
+    <h2 class="section-title">Track Your Order</h2>
+
+    <div class="tracking-box">
+
+        {% if order.status == 'cancelled' %}
+
+            <div class="cancelled-box">
+                <strong>Order Cancelled</strong>
+                Unfortunately, this order has been cancelled.
+            </div>
+
+        {% else %}
+
+            <div class="tracking-step
+                {% if order.status == 'pending' %}active
+                {% elif order.status == 'accepted' or order.status == 'preparing' or order.status == 'ready' or order.status == 'completed' %}done
+                {% endif %}">
+
+                <div class="tracking-icon">✓</div>
+
+                <div class="tracking-text">
+                    <strong>Pending</strong>
+                    <span>Order received successfully</span>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status == 'accepted' %}active
+                {% elif order.status == 'preparing' or order.status == 'ready' or order.status == 'completed' %}done
+                {% endif %}">
+
+                <div class="tracking-icon">✓</div>
+
+                <div class="tracking-text">
+                    <strong>Accepted</strong>
+                    <span>Restaurant accepted your order</span>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status == 'preparing' %}active
+                {% elif order.status == 'ready' or order.status == 'completed' %}done
+                {% endif %}">
+
+                <div class="tracking-icon">✓</div>
+
+                <div class="tracking-text">
+                    <strong>Preparing</strong>
+                    <span>Your food is being prepared</span>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status == 'ready' %}active
+                {% elif order.status == 'completed' %}done
+                {% endif %}">
+
+                <div class="tracking-icon">✓</div>
+
+                <div class="tracking-text">
+                    <strong>Ready</strong>
+                    <span>Your order is ready for pickup</span>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status == 'completed' %}active{% endif %}">
+
+                <div class="tracking-icon">✓</div>
+
+                <div class="tracking-text">
+                    <strong>Completed</strong>
+                    <span>Order completed successfully</span>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- ORDERED ITEMS -->
+
+    <h2 class="section-title">Ordered Items</h2>
+
+    {% for item in order.items.all %}
+
+        <div class="item-card">
+
+            <div class="item-top">
+                <span>{{ item.item_name }}</span>
+                <span>₹{{ item.subtotal }}</span>
+            </div>
+
+            <div class="item-info">
+                Quantity: {{ item.quantity }}
+                <br>
+                Price per item: ₹{{ item.price }}
+                <br>
+                Item subtotal (excluding add-ons): ₹{{ item.subtotal }}
+            </div>
+
+            {% if item.addons.all %}
+
+                <div class="addon-list">
+
+                    <strong>Selected Add-ons:</strong>
+
+                    {% for addon in item.addons.all %}
+
+                        <div class="addon-item">
+                            {{ addon.name }} - ₹{{ addon.price }} per item
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No items found for this order.</p>
+
+    {% endfor %}
+
+    <!-- GRAND TOTAL -->
+
+    <div class="total-row">
+        <span>Grand Total</span>
+        <span>₹{{ order.total_amount }}</span>
+    </div>
+
+    <a href="{% url 'my_orders' %}" class="orders-btn">
+        View My Orders
+    </a>
+
+    <a href="{% url 'home' %}" class="home-btn">
+        Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

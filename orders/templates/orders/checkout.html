@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Campus Canteen</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff7f0;
+            color: #382b27;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            color: #713d2c;
+        }
+
+        .heading p {
+            color: #92796d;
+            margin-top: 7px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(100, 60, 40, 0.08);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #713d2c;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #eadbd1;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #c87955;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .order-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0e6df;
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .item-details {
+            color: #92796d;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 22px;
+            font-size: 19px;
+            font-weight: 700;
+            color: #713d2c;
+        }
+
+        .place-order {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #b96342;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            font-family: inherit;
+        }
+
+        .place-order:hover {
+            background: #984b32;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #a65b3e;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+            color: #a33b2b;
+            font-size: 14px;
+        }
+
+        @media(max-width: 750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .heading h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Complete Your Order</h1>
+        <p>You're just one step away from delicious food!</p>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="checkout-layout">
+
+            <div class="card">
+                <h2>Customer Details</h2>
+
+                <div class="field">
+                    <label>Full Name</label>
+                    <input
+                        type="text"
+                        name="customer_name"
+                        value="{{ customer_name }}"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input
+                        type="tel"
+                        name="phone"
+                        value="{{ phone }}"
+                        maxlength="20"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Order Type</label>
+                    <select name="order_type" id="orderType" required>
+                        <option value="">Select Order Type</option>
+                        <option value="pickup">Pickup</option>
+                        <option value="delivery">Delivery</option>
+                        <option value="dine_in">Dine In</option>
+                    </select>
+                </div>
+
+                <div class="field" id="addressField" style="display:none;">
+                    <label>Delivery Address</label>
+                    <textarea
+                        name="delivery_address"
+                        id="deliveryAddress"
+                        placeholder="Enter your complete delivery address"
+                    ></textarea>
+                </div>
+
+                <a href="{% url 'cart' %}" class="back-link">
+                    ← Back to Cart
+                </a>
+            </div>
+
+            <div class="card">
+                <h2>Order Summary</h2>
+
+                <p style="color:#92796d; margin-bottom:10px;">
+                    {{ restaurant.name }}
+                </p>
+
+                {% for item in products %}
+                    <div class="order-item">
+                        <div class="item-top">
+                            <span>
+                                {{ item.food.name }} × {{ item.quantity }}
+                            </span>
+                            <span>₹{{ item.subtotal }}</span>
+                        </div>
+
+                        {% if item.addons %}
+                            <div class="item-details">
+                                Add-ons:
+                                {% for addon in item.addons %}
+                                    {{ addon.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="total">
+                    <span>Total Amount</span>
+                    <span>₹{{ grand_total }}</span>
+                </div>
+
+                <button type="submit" class="place-order">
+                    Place Order
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    const orderType = document.getElementById('orderType');
+    const addressField = document.getElementById('addressField');
+    const deliveryAddress = document.getElementById('deliveryAddress');
+
+    orderType.addEventListener('change', function () {
+        if (this.value === 'delivery') {
+            addressField.style.display = 'block';
+            deliveryAddress.required = true;
+        } else {
+            addressField.style.display = 'none';
+            deliveryAddress.required = false;
+        }
+    });
+</script>
+
+</body>
+</html>
